@@ -8,3 +8,5 @@ qa/fixtures/
 
 .dist-*/
 dist
+.claude/
+CLAUDE.md
