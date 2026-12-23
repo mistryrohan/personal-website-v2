@@ -1,0 +1,10 @@
+node_modules/
+.sites-runtime/
+__pycache__/
+exports/
+.DS_Store
+.test-portfolio-*/
+qa/fixtures/
+
+.dist-*/
+dist

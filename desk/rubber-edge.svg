@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 291 291">
+  <!-- Clip the square backing just inside the scalloped outline of the supplied seal. -->
+  <path fill="white" d="M145 2
+    C165 2 177 16 198 18 S227 21 242 46
+    C256 69 281 76 282 99 S281 124 287 146
+    C295 176 284 184 273 204 S269 238 247 251
+    C231 261 226 260 212 273 S189 292 166 288
+    C140 282 122 297 99 284
+    C86 277 84 267 63 258 S34 243 29 223
+    C24 202 17 198 8 180 S11 143 11 119
+    C11 94 12 86 29 72 S50 47 62 32
+    C73 16 96 22 113 13 Q132 2 145 2Z"/>
+</svg>
