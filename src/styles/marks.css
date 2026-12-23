@@ -1,0 +1,156 @@
+.paper-mark {
+  display: none;
+}
+
+@media screen {
+  .credentials-content {
+    container-type: inline-size;
+  }
+  .entry-with-mark {
+    --size: clamp(3.65rem, 3rem + 4cqi, 5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(0.68rem, 3cqi, 2.2rem);
+  }
+  .entry-with-mark .entry-line {
+    justify-content: flex-start;
+    gap: 0.15rem 1.2rem;
+  }
+  .entry-with-mark .entry-line h3 {
+    text-wrap: pretty;
+  }
+  .paper-mark {
+    display: block;
+    position: relative;
+    margin-inline-end: clamp(0.35rem, 3.8cqi, 1.95rem);
+    pointer-events: none;
+    user-select: none;
+  }
+  /* Keep the reflection and close shadows on the die-cut edge only. */
+  [data-finish='sticker'] .paper-mark {
+    height: var(--size);
+    width: calc(var(--size) * 0.59);
+    top: clamp(0.25rem, 2cqi, 0.95rem);
+    overflow: clip;
+    overflow-clip-margin: 0.34rem;
+  }
+  [data-finish='sticker'] .paper-mark::before,
+  [data-finish='sticker'] .paper-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50%;
+    height: 100%;
+    aspect-ratio: 2/3;
+    translate: -50% 0;
+    rotate: 10deg;
+  }
+  [data-finish='sticker'] .paper-mark::before {
+    background: var(--art) center/contain no-repeat;
+    filter: drop-shadow(0 0 0.65px #fffcf2) sepia(0.115) brightness(0.975) saturate(0.92)
+      drop-shadow(0.28px 0.58px 0.38px #331d0b8f) drop-shadow(0.65px 1.05px 0.95px #371f0e42);
+    transition: filter 0.35s;
+  }
+  [data-finish='sticker'] .paper-mark::after {
+    mask: var(--art) center/contain no-repeat;
+    background: linear-gradient(
+      124deg,
+      #fffce57d,
+      transparent 26%,
+      #fffff825 39%,
+      #ffffff06 44%,
+      transparent 65%,
+      #38240820
+    );
+    transition: opacity 0.35s;
+  }
+  [data-theme='dark'] [data-finish='sticker'] .paper-mark::before {
+    filter: drop-shadow(0 0 0.65px #fffcf2) sepia(0.28) saturate(0.75) brightness(0.68)
+      drop-shadow(0.4px 0.7px 0.45px #100803ce) drop-shadow(0.9px 1.35px 1.1px #0c070459);
+  }
+  [data-theme='dark'] [data-finish='sticker'] .paper-mark::after {
+    opacity: 0.52;
+  }
+
+  /* Round ink carries more visual weight than a narrow crest at the same height. */
+  [data-finish='stamp'] .paper-mark {
+    width: calc(0.84 * var(--size));
+    aspect-ratio: 1;
+    margin-inline-end: clamp(0.1rem, 2.4cqi, 1.2rem);
+    rotate: -9deg;
+    mask: var(--art) center/contain no-repeat;
+    --ink-pad: 0 70 127;
+    background:
+      radial-gradient(ellipse 25% 15% at 62% 93%, rgb(var(--ink-pad) / 0.65), transparent),
+      linear-gradient(
+        115deg,
+        rgb(var(--ink-pad) / 0.6),
+        rgb(var(--ink-pad) / 0.95) 29%,
+        rgb(var(--ink-pad) / 0.71) 50%,
+        rgb(var(--ink-pad)) 65%,
+        rgb(var(--ink-pad) / 0.74) 83%,
+        rgb(var(--ink-pad))
+      );
+    mix-blend-mode: multiply;
+    opacity: 0.84;
+  }
+  [data-theme='dark'] [data-finish='stamp'] .paper-mark {
+    --ink-pad: 139 192 233;
+    mix-blend-mode: screen;
+    opacity: 0.86;
+  }
+  /* Keep the seal beside the longest line, even as the credential wraps. */
+  .entry-with-mark[data-finish='rubber'] {
+    --diameter: clamp(2.85rem, 2.45rem + 3cqi, 3.95rem);
+    grid-template-columns: minmax(0, max-content) var(--diameter);
+    justify-content: start;
+    column-gap: clamp(0.75rem, 2.6cqi, 1.15rem);
+  }
+  [data-finish='rubber'] .paper-mark {
+    --edge: url('desk/rubber-edge.svg');
+    margin: 0;
+    aspect-ratio: 1;
+    width: 100%;
+    rotate: -8deg;
+    translate: 0 0.09rem;
+    /* A hairline at the contact edge keeps the base flush with the sheet. */
+    filter: drop-shadow(0.12px 0.32px 0.28px #23190e47);
+    transition: filter 0.35s;
+  }
+  [data-finish='rubber'] .paper-mark::before {
+    content: '';
+    position: absolute;
+    width: 10%;
+    aspect-ratio: 2 / 3;
+    top: 96.5%;
+    left: 33%;
+    transform-origin: top center;
+    rotate: 8deg;
+    mask: url('desk/rubber-drop.svg') center / contain no-repeat;
+    background: radial-gradient(ellipse at 34% 68%, #3386ac, #086da2 32%, #055886 78%);
+  }
+  [data-finish='rubber'] .paper-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    mask: var(--edge) center / contain no-repeat;
+    /* Preserve the highlights and lowlights already present in the raised lettering. */
+    background: var(--art) center / contain no-repeat;
+    filter: saturate(0.68) contrast(1.5) brightness(1.04);
+    opacity: 0.95;
+  }
+  [data-theme='dark'] [data-finish='rubber'] .paper-mark {
+    filter: brightness(0.81) saturate(0.92) drop-shadow(0.12px 0.35px 0.32px #0a050251);
+  }
+  @container (width < 26rem) {
+    .entry-with-mark .city-name {
+      display: block;
+    }
+    .entry-with-mark .city-divider {
+      display: none;
+    }
+    .entry-with-mark .entry-line h3 {
+      text-wrap: balance;
+    }
+  }
+}

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio width checks</title>
+<style>
+body{margin:1.2rem;color:#152735;background:#f7fafc;font:15px/1.45 system-ui}
+h1,h2{font-size:1.12rem;margin:.4em 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(38rem,100%),1fr));gap:12px}
+article{min-width:0;background:white;padding:12px;border:1px solid #d1d9de}
+pre{white-space:pre-wrap;font:13px/1.45 monospace;margin:.4em 0}
+summary{cursor:pointer;color:#134f79}
+.warn{color:#943411}.ok{color:#086048}
+#stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;visibility:hidden}
+iframe{position:absolute;top:0;left:0;border:0;height:874px}
+#status{margin-bottom:12px}
+</style>
+<h1>Portfolio width checks</h1>
+<div id="status" role="status">Loading the handwritten portfolio and font…</div>
+<main></main>
+<div id="stage" aria-hidden="true"></div>
+<script>
+'use strict';
+const statusLine=document.querySelector('#status');
+const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+const step=new URLSearchParams(location.search).get('step')==='1'?1:4;
+const former=[720,800,880,976,1008,1120,1152];
+const samples=[320,360,375,390,414,430,480,540,600,640,700,719,720,721,768,800,801,820,879,880,881,960,976,977,1008,1009,1024,1040,1120,1121,1200,1280,1366,1440,1536,1600,1728,1920,2048,2560];
+const widths=new Set(samples);
+for(let i=320;i<=1440;i+=step) widths.add(i);
+for(const b of former) for(let i=b-5;i<=b+5;i++) widths.add(i);
+const ordered=[...widths].sort((a,b)=>a-b);
+const round=(n,d=1)=>Number.isFinite(n)?Number(n.toFixed(d)):'–';
+const sign=x=>(x>0?'+':'')+round(x);
+function add(parent,tag,text,cls=''){
+  const el=document.createElement(tag);
+  el.textContent=text;el.className=cls;parent.append(el);
+  return el;
+}
+async function setup(url){
+  const frame=document.createElement('iframe');
+  frame.width='320';frame.setAttribute('scrolling','no');frame.src=url+location.search;
+  const loaded=new Promise((resolve,reject)=>{
+    frame.onload=resolve;frame.onerror=()=>reject(Error('Unable to load '+url));
+  });
+  document.querySelector('#stage').append(frame);
+  await loaded;
+  const doc=frame.contentDocument;
+  if(!doc?.querySelector('.sheet')) throw Error('Cannot read the portfolio in '+url+'. Check same-origin serving and build output.');
+  add(doc.head,'style','html,body{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}');
+  doc.body.getBoundingClientRect();
+  await doc.fonts.ready;
+  const all=sel=>[...doc.querySelectorAll(sel)];
+  const get=sel=>{const el=doc.querySelector(sel);if(!el)throw Error(url+' missing '+sel);return el};
+  const props=all('.stationery > div');
+  const refs={name:get('h1'),photo:get('.photo-print'),header:get('.header'),social:get('.social'),quick:get('.quick'),bio:get('.bio'),email:get('.email-address'),copy:get('.copy'),work:get('.work h2, .credentials-content h2'),theme:get('.mode-toggle')};
+  const topLink=get('.personal footer a'),pageNote=get('.personal footer span'),corner=get('.corner'),profiles=get('.profiles');
+  const pages=all('.sheet'), galleries=all('.gallery'), pictures=galleries.map(g=>g.querySelector('.picture,.lookup,figcaption'));
+  const captionRows=galleries.map(g=>[...g.querySelectorAll('figure:not(.text-only)')].map(f=>[f.querySelector('h3'),f.querySelector('figcaption p')]));
+  const figures=all('figure').map(fig=>[fig.querySelector('.picture,.lookup'),fig.querySelector('figcaption')]);
+  const icons=all('.social svg'),nav=all('.quick');
+  const boxes=all('h1,h2,h3,.bio,.quick,.social,.email-address,.copy,.profiles,.slider,.lookup,.picture,.choices,.bits,figcaption,.entry,.arrow-note,li,dd,dt,.dates,footer,.photo-print,.project-index,.mode-toggle');
+  const owner=boxes.map(e=>pages.indexOf(e.closest('.sheet')));
+  const ranges=['name','email','bio'].map(k=>{const r=doc.createRange();r.selectNodeContents(refs[k]);return r});
+  const results=[];
+  const css=el=>frame.contentWindow.getComputedStyle(el);
+  const size=(el,key)=>parseFloat(css(el)[key]);
+  const rect=el=>el.getBoundingClientRect();
+  const label=el=>el.classList[0]||el.localName;
+  function measure(w){
+    const actual=doc.documentElement.clientWidth;
+    if(Math.abs(actual-w)>0.5) throw Error(url+' has viewport '+actual+'px instead of '+w+'px.');
+    const issues={};
+    const flag=(key,value,threshold=1.5)=>{if(value>threshold)issues[key]=Math.max(issues[key]||0,value)};
+    const pageRects=pages.map(rect);
+    const r=Object.fromEntries(Object.entries(refs).map(([k,el])=>[k,rect(el)]));
+    const overlap=(a,b,key)=>flag(key,Math.min(a.right-b.left,b.right-a.left,a.bottom-b.top,b.bottom-a.top),2);
+    flag('document overflows',Math.max(doc.documentElement.scrollWidth,doc.body.scrollWidth)-w);
+    for(const p of pageRects)flag('sheet outside viewport',Math.max(-p.left,p.right-w));
+    boxes.forEach((e,i)=>{
+      const b=rect(e);
+      if(!b.width||!b.height)return;
+      const p=pageRects[owner[i]];
+      flag(label(e)+' outside viewport',Math.max(-b.left,b.right-w));
+      if(p)flag(label(e)+' outside paper',Math.max(p.left-b.left,b.right-p.right,p.top-b.top,b.bottom-p.bottom));
+      if(e.clientWidth&&e.localName!=='footer')flag(label(e)+' content too wide',e.scrollWidth-e.clientWidth,2);
+      if(e.matches('.photo-print,.email-address,figcaption'))flag(label(e)+' content too tall',e.scrollHeight-e.clientHeight,2);
+    });
+    for(const k of ['name','bio','quick','work','theme'])overlap(r.photo,r[k],'photo / '+k);
+    for(const el of icons)for(const k of ['name','bio','photo','quick','theme'])overlap(rect(el),r[k],'social icon / '+k);
+    for(const el of nav)for(const k of ['bio','name','theme'])overlap(rect(el),r[k],'quick link / '+k);
+    for(const el of all('.dates'))overlap(rect(el.previousElementSibling),rect(el),'entry heading / dates');
+    for(const el of all('.arrow-note'))overlap(rect(el),rect(el.previousElementSibling),'arrow note / entry');
+    overlap(r.copy,r.email,'copy / email');
+    overlap(r.name,r.theme,'name / theme');
+    const top=rect(topLink),last=pageRects.at(-1);
+    flag('back to top outside paper',Math.max(last.left-top.left,top.right-last.right,last.top-top.top,top.bottom-last.bottom),0);
+    overlap(top,rect(pageNote),'back to top / page number');
+    overlap(top,rect(profiles),'back to top / profiles');
+    overlap(top,rect(corner),'back to top / corner');
+    // The space under the footer must not grow as the screen narrows.
+    flag('gap under footer',last.bottom-rect(topLink.parentElement).bottom,50);
+    for(const [card,caption] of figures)if(card&&caption){
+      const a=card.getBoundingClientRect(),b=caption.getBoundingClientRect();
+      const beside=b.left>=a.right-4,below=b.top>=a.bottom-8&&Math.abs(b.left-a.left)<12;
+      if(!beside&&!below)issues['caption neither beside nor below photo']=1;
+      if(beside&&Math.abs(b.top-a.top)>24)issues['caption not level with photo']=1;
+    }
+    if(new Set(all('.work .entry-line').map(e=>rect(e.children[1]).top>=rect(e.children[0]).bottom-4)).size>1)issues['dates mix two layouts']=1;
+    for(const [i,prop] of props.entries()){
+      const box=rect(prop),name=label(prop);
+      if(name==='eraser' && box.width < 1.3*box.height)issues['eraser too upright']=1;
+      for(const page of pageRects)overlap(box,page,name+' / paper');
+      if(css(prop).opacity!=='1'||!box.width||!box.height)issues[name+' invisible']=1;
+      overlap(box,r.theme,name+' / theme');
+      for (const other of props.slice(i+1))overlap(box,rect(other),name+' / '+label(other));
+      flag(name+' off desk',Math.max(-box.left,box.right-w,-box.top));
+    }
+    // Under 18rem of paper, the résumé link sits below the tagline instead of on the right.
+    if(r.quick.top<r.bio.bottom-4)flag('download misaligned',Math.abs(r.header.right-r.quick.right));
+    overlap(r.name,r.bio,'name / bio');
+    for(const rows of captionRows){
+      for(const [i,ref] of (rows[0]||[]).entries()){
+        const {top,left}=rect(ref);
+        for(const row of rows){
+          const box=rect(row[i]);
+          flag(i?'description moves':'title moves',Math.max(Math.abs(box.top-top),Math.abs(box.left-left)),.5);
+        }
+      }
+    }
+    for(const [card,caption] of figures)if(card&&caption)overlap(rect(card),rect(caption),'card / caption');
+    const m={w,issues,doc:doc.documentElement.scrollHeight};
+    for(const [i,k] of ['name','email','bio'].entries()){
+      m[k+'Lines']=ranges[i].getClientRects().length;
+      m[k+'Font']=size(refs[k],'fontSize');
+    }
+    for(const k of ['photo','name','social','quick','bio','header','theme']){
+      m[k+'X']=r[k].left;m[k+'Y']=r[k].top;
+    }
+    for(const k of ['photo','header','quick','social','email']){
+      m[k+'W']=size(refs[k],'width');m[k+'H']=size(refs[k],'height');
+    }
+    m.ratio=m.photoW/m.photoH;
+    m.margin=pageRects[0].left;
+    m.sheetW=size(pages[0],'width');
+    pages.forEach((e,i)=>m['page'+(i+1)+'H']=size(e,'height'));
+    galleries.forEach((e,i)=>{
+      for(const [key,elt] of [['gallery',e],['card',pictures[i]]]){
+        m[key+(i+1)+'W']=size(elt,'width');m[key+(i+1)+'H']=size(elt,'height');
+      }
+    });
+    results.push(m);
+  }
+  return {frame,url,results,measure,fonts:[...doc.fonts].filter(f=>f.status==='error').length};
+}
+function summarize({url,results:rows,fonts}){
+  const article=add(document.querySelector('main'),'article','');
+  add(article,'h2',url);
+  const problems=new Map(),changes=[],flow=[],peak={};
+  const dimensions=['sheetW','margin','photoW','photoH','nameFont','emailFont','bioFont','gallery1W','gallery2W','card1W','card2W','card1H','card2H','headerW'];
+  const placements=['photoX','photoY','nameX','nameY','quickX','quickY','socialX','socialY','bioX','bioY','themeX','themeY','headerH','emailH'];
+  const content=Object.keys(rows[0]).filter(k=>/^(page|gallery)\d+H$/.test(k)||k==='doc');
+  for(const [i,b] of rows.entries()){
+    for(const [key,n] of Object.entries(b.issues)){
+      if(!problems.has(key))problems.set(key,{spans:[],max:0,w:0});
+      const p=problems.get(key),last=p.spans.at(-1);
+      if(last&&last.i===i-1){last.i=i;last.end=b.w}else p.spans.push({start:b.w,end:b.w,i});
+      if(n>p.max){p.max=n;p.w=b.w}
+    }
+    if(!i)continue;
+    const a=rows[i-1],dx=b.w-a.w;
+    const dims=[],moves=[],heights=[];
+    for(const k of [...dimensions,...placements,...content]){
+      const d=b[k]-a[k],v=Math.abs(d);
+      if(!peak[k]||v/dx>peak[k].rate)peak[k]={rate:v/dx,d,a:a.w,b:b.w};
+      if(dimensions.includes(k)){
+        if(v>(k.endsWith('Font')?0.24+0.13*dx:1.5+1.2*dx))dims.push(k+' '+sign(d));
+      }else if(placements.includes(k)){
+        if(v>5+1.45*dx)moves.push(k+' '+sign(d));
+      }else if(v>75+dx)heights.push(k+' '+sign(d));
+    }
+    const at=a.w+'→'+b.w+'  ';
+    if(dims.length)changes.push(at+dims.join(', '));
+    if(moves.length||heights.length)flow.push(at+[...moves,...heights].join(', '));
+  }
+  const issues=[...problems].map(([key,p])=>key+' '+p.spans.map(s=>s.start===s.end?s.start:s.start+'–'+s.end).join(', ')+' · worst '+round(p.max)+'px @ '+p.w);
+  if(fonts)issues.push(fonts+' font load error(s)');
+  add(article,'pre',issues.length?issues.join('\n'):'No clipping, overflow or collisions detected.',issues.length?'warn':'ok');
+  const span=(k,d=1)=>{
+    let lo=rows[0],hi=lo;
+    for(const row of rows){if(row[k]<lo[k])lo=row;if(row[k]>hi[k])hi=row}
+    return round(lo[k],d)+'–'+round(hi[k],d)+(k==='ratio'?' @ '+lo.w+' / '+hi.w:'');
+  };
+  const wraps=['name','email','bio'].map(k=>{const a=rows.filter(row=>row[k+'Lines']>1);return k+' '+(a.length?'wraps at '+a[0].w+'–'+a.at(-1).w:'one line')});
+  add(article,'pre','Photo '+span('photoW')+' × '+span('photoH')+' · W/H '+span('ratio',4)+'\nSheet W '+span('sheetW')+' · Card W '+span('card1W')+' / '+span('card2W')+'\n'+wraps.join(' · '));
+  add(article,'pre',changes.length?'Size jumps ('+changes.length+')\n'+changes.slice(0,10).join('\n'):'No abrupt changes in widths, card size or font size.',changes.length?'warn':'ok');
+  if(changes.length>10)details('All size jumps',changes.join('\n'));
+  function worst(k){const p=peak[k];if(!p||!Number.isFinite(p.d))return k+' absent';return k+' '+sign(p.d)+' @ '+p.a+'→'+p.b}
+  add(article,'pre','Largest changes per pixel, with actual deltas\n'+['sheetW','photoW','card1W','card2W','headerH','gallery1H','gallery2H',...content.filter(k=>k.startsWith('page')),'doc'].map(worst).join(' · '));
+  add(article,'pre','Position changes and large height changes ('+flow.length+', includes reflow)\n'+(flow.slice(0,8).join('\n')||'None'));
+  function details(title,body){
+    const group=add(article,'details','');add(group,'summary',title);add(group,'pre',body);
+  }
+  if(flow.length>8)details('All position and height changes',flow.join('\n'));
+  const cols=['w','sheetW','photoW','photoH','ratio','nameFont','emailFont','headerH','card1W','card1H','card2W','card2H',...content];
+  details('Dimensions at key widths',cols.join(' ')+'\n'+rows.filter(row=>samples.includes(row.w)).map(row=>cols.map(k=>round(row[k],k==='ratio'?4:1)).join(' ')).join('\n'));
+  details('Largest deltas for every measurement',Object.keys(peak).map(worst).join('\n'));
+}
+async function run(){
+  const tests=await Promise.all(['../dist/index.html'].map(setup));
+  await nextFrame();
+  const start=performance.now();
+  for(let i=0;i<ordered.length;i++){
+    const w=ordered[i];
+    for(const t of tests)t.frame.style.width=w+'px';
+    for(const t of tests)t.measure(w);
+    if((i+1)%15===0){statusLine.textContent='V42 · '+(i+1)+' of '+ordered.length+' widths · '+w+'px';await new Promise(r=>setTimeout(r,0))}
+  }
+  for(const t of tests){t.frame.remove();summarize(t)}
+  statusLine.textContent='Complete · '+ordered.length+' widths · 320–1440px every '+step+'px, six samples up to 2560px, every pixel near '+former.join(', ')+' · '+round((performance.now()-start)/1000)+'s. Deltas in CSS pixels.';
+  if(step>1){const a=add(statusLine,'a',' Check every pixel');a.href='?step=1'}
+}
+run().catch(e=>{statusLine.className='warn';statusLine.textContent='Stopped — '+e.message+' '+(e.stack||'')});
+</script>
+</html>

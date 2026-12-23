@@ -1,0 +1,84 @@
+<!doctype html><meta charset="utf-8" /><title>Content variant checks</title>
+<style>
+  iframe {
+    position: fixed;
+    opacity: 0;
+    width: 320px;
+    height: 800px;
+    border: none;
+    pointer-events: none;
+  }
+</style>
+<pre id="result">Starting</pre>
+<script>
+  (async () => {
+    const errors = [];
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const tick = () => new Promise((r) => requestAnimationFrame(r));
+    let checks = 0;
+    for (const name of ['many', 'minimal', 'single', 'mixed', 'empty']) {
+      const loaded = new Promise((r) => (frame.onload = r));
+      frame.src = 'fixtures/' + name + '/index.html';
+      await loaded;
+      const d = frame.contentDocument;
+      await d.fonts.ready;
+      const style = d.createElement('style');
+      style.textContent =
+        '*{transition:none!important;animation:none!important}html{scrollbar-width:none}';
+      d.head.append(style);
+      for (const width of [320, 390, 720, 1200, 1640]) {
+        frame.style.width = width + 'px';
+        await tick();
+        const check = (test, key) => {
+          checks++;
+          if (!test) errors.push(name + ' ' + width + ' ' + key);
+        };
+        const rect = (el) => el.getBoundingClientRect();
+        check(d.documentElement.scrollWidth <= width + 1, 'overflow');
+        for (const el of d.querySelectorAll('.dates')) {
+          const a = rect(el.previousElementSibling),
+            b = rect(el);
+          check(a.right <= b.left + 2 || a.bottom <= b.top + 2, 'date crash');
+        }
+        for (const el of d.querySelectorAll('.entry, .entry li, .sheet, .project-picker, .quick')) {
+          const b = rect(el);
+          check(b.left >= -1 && b.right <= width + 1, el.className + ' edge');
+        }
+        if (name === 'many') {
+          const picker = d.querySelector('select'),
+            next = d.querySelector('.projects .slider button:last-of-type');
+          const height = rect(d.querySelector('.projects')).height;
+          picker.value = '99';
+          picker.dispatchEvent(new frame.contentWindow.Event('change', { bubbles: true }));
+          await tick();
+          check(
+            d.querySelector('.projects figure[aria-hidden=false] h3').textContent === 'Project 100',
+            'picker',
+          );
+          next.click();
+          await tick();
+          check(picker.value === '0', 'wrap-around');
+          check(Math.abs(height - rect(d.querySelector('.projects')).height) < 1, 'height changed');
+        } else if (name === 'mixed') {
+          const btn = d.querySelector('.projects .slider button:last-of-type');
+          btn.click();
+          await tick();
+          check(!!d.querySelector('.projects .picture img'), 'image');
+          btn.click();
+          await tick();
+          check(!d.querySelector('.projects .picture img'), 'stale image');
+        }
+      }
+      document.getElementById('result').textContent = checks + ' checks through ' + name;
+    }
+    frame.remove();
+    document.getElementById('result').textContent =
+      'Complete ' +
+      checks +
+      ' checks. ' +
+      errors.length +
+      ' errors. ' +
+      errors.slice(0, 12).join(' / ');
+  })().catch((e) => (document.getElementById('result').textContent = 'Failed ' + e.message));
+</script>

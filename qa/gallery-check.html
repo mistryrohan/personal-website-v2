@@ -1,0 +1,250 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery checks</title>
+<style>
+  body{margin:20px;background:#fcfbf8;color:#27211b;font:15px/1.45 system-ui}
+  h1{font-size:21px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  iframe{position:fixed;inset:0;border:none;pointer-events:none;opacity:0;transform:scale(.1);transform-origin:0 0}
+</style>
+<h1>Gallery checks</h1>
+<pre id="report">Starting…</pre>
+<script>
+'use strict';
+const sizes = [[320,568],[360,740],[390,844],[480,800],[600,900],[720,960],[721,960],
+  [768,1024],[820,1180],[844,390],[880,960],[881,960],[976,800],[1024,768],[1280,800],[1600,1000]];
+const pages = ['../dist/index.html'];
+const report = document.querySelector('#report');
+const clock = performance.now(), deadline=clock+360000;
+const findings = new Map(), stats = [];
+let where='', progress='', frame, completed=0;
+const limit = (p,ms,label) => {
+  let t;
+  return Promise.race([p,new Promise((_,no)=>t=setTimeout(()=>no(Error(label)),ms))]).finally(()=>clearTimeout(t));
+};
+const nextFrame=()=>limit(new Promise(r=>requestAnimationFrame(r)),600,'Frame timeout').catch(()=>{});
+const tick=()=>new Promise(r=>{const c=new MessageChannel(); c.port1.onmessage=()=>{c.port1.close();c.port2.close();r()};c.port2.postMessage(0)});
+const rect=e=>e.getBoundingClientRect(), fmt=n=>Number.isFinite(n)?n.toFixed(1):'–';
+const all=(root,sel)=>Array.from(root.querySelectorAll(sel));
+const one=(root,sel)=>{const el=root.querySelector(sel);if(!el)throw Error('Missing '+sel);return el};
+function issue(key,px=0){
+  const o=findings.get(key)||{n:0,max:-1,loc:''};
+  o.n++; if(px>o.max){o.max=px;o.loc=where} findings.set(key,o);
+}
+function paint(state){
+  const rows=[state+' · '+completed+'/'+(pages.length*sizes.length)+' viewports · '+fmt((performance.now()-clock)/1000)+' s',
+    'Widths '+sizes.map(([w])=>w).join(' ')+' (844 landscape). Static geometry with motion suppressed.'];
+  for(const a of stats){
+    rows.push(a.file+'  '+a.n+' sizes · '+a.slides+' slides · '+a.moves+' arrow clicks · '+a.keys+' key tests · '+a.closed+'/'+a.attempts+' modal cycles');
+    rows.push('  Max shift (px)  gallery/controls '+fmt(a.shift)+' · title/body '+fmt(a.caption)+' · modal '+fmt(a.jump)+' · min art–caption gap '+fmt(a.minGap));
+    rows.push('  Gallery heights (projects/personal px)  '+a.heights.join(' '));
+  }
+  rows.push(findings.size?findings.size+' issue groups. Each shows count and worst/first example.':'No issues detected'+(state==='DONE'?'.':' so far.'));
+  for(const [k,v] of [...findings].slice(0,24)) rows.push(v.n+' × '+k+' @ '+v.loc+(v.max>0?' ('+fmt(v.max)+' px)':''));
+  if(findings.size>24) rows.push('+'+(findings.size-24)+' groups');
+  report.textContent=rows.join('\n');
+}
+function changed(before,after){return Math.max(...before.map((x,i)=>Math.abs(x-after[i])))}
+function shown(el){
+  const css=el.ownerDocument.defaultView.getComputedStyle(el);
+  return css.visibility==='visible' && +css.opacity>0 && rect(el).width>0 && rect(el).height>0;
+}
+function fit(el,bounds,name){
+  const r=rect(el);
+  if(!shown(el)) issue(name+' invisible');
+  const amount=Math.max(bounds.left-r.left,r.right-bounds.right,bounds.top-r.top,r.bottom-bounds.bottom);
+  if(amount>1.5)issue(name+' clipped or outside bounds',amount);
+}
+function textFit(el,name){
+  if(el.clientWidth && el.scrollWidth>el.clientWidth+2) issue(name+' horizontal overflow',el.scrollWidth-el.clientWidth);
+  if(el.clientHeight && el.scrollHeight>el.clientHeight+2 && /hidden|clip/.test(el.ownerDocument.defaultView.getComputedStyle(el).overflowY))
+    issue(name+' vertical clipping',el.scrollHeight-el.clientHeight);
+}
+async function runSize(d,w,h,a){
+  const win=d.defaultView,html=d.documentElement;
+  frame.width=w;frame.height=h;
+  await nextFrame();
+  if(win.innerWidth!==w||win.innerHeight!==h) throw Error('Wrong frame dimensions');
+  const viewport={left:0,top:0,right:html.clientWidth,bottom:html.clientHeight};
+  const start=a.file+' '+w;
+  where=start;
+  if(html.scrollWidth>html.clientWidth+1) issue('page horizontal overflow',html.scrollWidth-html.clientWidth);
+  const heightRow=[];
+  async function modal(trigger){
+    a.attempts++;
+    if(!trigger.matches('button'))issue('image trigger is not a button');
+    trigger.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    trigger.focus({preventScroll:true});
+    const state=()=>{const r=rect(trigger);return [win.scrollX,win.scrollY,r.x,r.y,r.width,r.height,html.scrollHeight]};
+    const before=state();
+    function stable(phase){
+      const delta=changed(before,state()); a.jump=Math.max(a.jump,delta);
+      if(delta>1)issue('jump on modal '+phase,delta);
+    }
+    trigger.click();
+    await tick();
+    let dialog=d.querySelector('dialog[open]');
+    if(!dialog){await tick();dialog=d.querySelector('dialog[open]')}
+    if(!dialog){issue('dialog did not open');return}
+    if(!dialog.matches(':modal'))issue('dialog opened non-modally');
+    const preview=one(dialog,'img');
+    if(preview.src!==one(trigger,'img').src)issue('wrong image in dialog');
+    await limit(preview.decode(),3000,'Preview did not decode').catch(e=>issue(e.message));
+    stable('open');
+    fit(dialog,viewport,'dialog');
+    const close=dialog.querySelector('button[aria-label*="close" i],button.close,button');
+    if(close)fit(close,viewport,'dialog button');
+    const media=all(dialog,'img,svg,canvas').filter(e=>!e.closest('button')&&shown(e)).sort((u,v)=>rect(v).width-rect(u).width)[0];
+    if(!media)issue('no visible modal image');
+    else {
+      fit(media,viewport,'modal image');
+      fit(media,rect(dialog),'image within dialog');
+      if(media.matches('img')&&media.complete&&!media.naturalWidth) issue('broken modal image');
+    }
+    if(close) close.click(); else dialog.close();
+    await tick();
+    if(dialog.open&&dialog.isConnected){issue('modal did not close');dialog.close();await tick()}
+    else a.closed++;
+    stable('close');
+    if(d.activeElement!==trigger)issue('focus not restored after modal');
+  }
+  where=start+' portrait';
+  await modal(one(d,'.photo-print'));
+  for(const kind of ['projects','personal']){
+    where=start+' '+kind;
+    const sheet=d.querySelector('.'+kind),gallery=sheet?.querySelector('.gallery');
+    if (!gallery) continue;
+    if (all(gallery,'figure').length===1) {
+      if(gallery.querySelector('.slider'))issue('single slide has a slider');
+      const picture=gallery.querySelector('.picture');
+      if(picture)await modal(picture);
+      a.slides++;
+      continue;
+    }
+    const slider=one(gallery,'.slider');
+    const [prev,next]=all(slider,'button'),range=one(slider,'input'),out=one(slider,'output');
+    const slides=all(gallery,'.slides figure'),n=slides.length;
+    if(!prev||!next||n<2) throw Error('Gallery incomplete');
+    const anchor=one(sheet,'.reach-out,footer');
+    function shape(){
+      const top=rect(sheet).top;
+      return [rect(sheet).height,rect(gallery).height,rect(slider).top-top,rect(anchor).top-top,html.scrollHeight];
+    }
+    const base=shape();
+    let captionStart;
+    function checkCaption(current){
+      if(current.matches('.text-only'))return;
+      const top=rect(gallery).top;
+      const caption=[one(current,'h3'),one(current,'figcaption p')].flatMap(el=>[rect(el).left,rect(el).top-top]);
+      if(!captionStart) captionStart=caption;
+      const delta=changed(captionStart,caption);
+      a.caption=Math.max(a.caption,delta);
+      if(delta>0.5)issue('caption moved on slide change',delta);
+    }
+    heightRow.push(Math.round(base[1]));
+    function checkShift(){
+      const delta=changed(base,shape()); a.shift=Math.max(a.shift,delta);
+      if(delta>1)issue('gallery or controls shifted',delta);
+    }
+    function verify(index){
+      const visible=slides.filter(shown), current=slides[index];
+      if(visible.length!==1||visible[0]!==current||slides.some((s,j)=>s.getAttribute('aria-hidden')!==String(index!==j)))
+        issue('incorrect visible slide or aria-hidden');
+      const title=one(current,'h3').textContent.trim();
+      if(+range.value!==index+1||+range.max!==n||range.getAttribute('aria-valuetext')!==title||
+          !out.textContent.trim().startsWith((index+1)+' / '+n)) issue('slide title, index or range out of sync');
+      checkShift();
+      checkCaption(current);
+    }
+    function layout(current){
+      const cap=one(current,'figcaption');
+      if(current.matches('.text-only')){textFit(cap,'text-only caption');return cap;}
+      const art=one(current,'.picture,.lookup');
+      const p=rect(art),c=rect(cap),b=rect(sheet),controls=rect(slider);
+      const bounds={left:Math.max(0,b.left),right:Math.min(viewport.right,b.right),top:rect(one(gallery,'h2')).bottom,bottom:controls.top};
+      fit(art,bounds,'art'); fit(cap,bounds,'caption');
+      const gap=Math.max(c.left-p.right,c.top-p.bottom);a.minGap=Math.min(gap,a.minGap);
+      if(gap<-.5)issue('art and caption overlap or order reversed',-gap);
+      for(const e of [cap,...all(cap,'h3,p,a'),...all(current,'.result,.choices,.bits,.lookup')])textFit(e,'caption or example');
+      const parts=Array.from(cap.children);
+      for(let i=1;i<parts.length;i++){
+        const overlap=rect(parts[i-1]).bottom-rect(parts[i]).top;
+        if(overlap>2)issue('caption lines overlap',overlap);
+      }
+      if(controls.bottom>rect(anchor).top+1)issue('controls collide with content below',controls.bottom-rect(anchor).top);
+      const items=[prev,range,next,out];
+      items.forEach((el,i)=>{
+        fit(el,{...b,left:Math.max(0,b.left),right:Math.min(viewport.right,b.right)},'slider control');
+        if(i&&rect(items[i-1]).right>rect(el).left+1)issue('slider controls overlap',rect(items[i-1]).right-rect(el).left);
+      });
+      return art;
+    }
+    async function move(button,index){
+      button.scrollIntoView({block:'center',behavior:'instant'});
+      button.focus({preventScroll:true});const y=win.scrollY;
+      button.click();await tick();a.moves++;
+      if(Math.abs(win.scrollY-y)>1)issue('page jumped on slide change',Math.abs(win.scrollY-y));
+      verify(index);
+    }
+    verify(0);
+    const picker=gallery.querySelector('select.project-picker');
+    if(picker){
+      if(picker.options.length!==n)issue('missing project option');
+      for(const i of [n-1,0]){
+        picker.value=String(i);picker.dispatchEvent(new win.Event('change',{bubbles:true}));await tick();verify(i);
+      }
+    }else if(kind==='projects'){
+      const index=all(gallery,'.project-index button');
+      if(index.length!==n)issue('missing project title');
+      for(const [i,item] of index.entries()){
+        item.click();await tick();verify(i);
+        if(item.getAttribute('aria-pressed')!=='true')issue('wrong project highlighted');
+      }
+      index[0].click();await tick();verify(0);
+    }
+    for(let j=0;j<n;j++){
+      where=start+' '+kind+' #'+(j+1);
+      const current=slides[j],art=layout(current);a.slides++;
+      if(art.matches('.picture'))await modal(art);
+      else {
+        const buttons=all(art,'.choices button'),first=buttons.find(e=>e.getAttribute('aria-pressed')==='true');
+        for(const btn of buttons){
+          btn.click();await tick();a.keys++;
+          if(btn.getAttribute('aria-pressed')!=='true')issue('example key did not switch');
+          layout(current);checkShift();
+        }
+        if(first){first.click();await tick()}
+      }
+      checkShift();
+      await move(next,(j+1)%n);
+    }
+    where=start+' '+kind+' reverse';
+    for(let j=n-1;j>=0;j--)await move(prev,j);
+  }
+  a.heights.push(w+'='+heightRow.join('/'));a.n++;
+}
+(async()=>{
+  for(const file of pages){
+    const a={file,n:0,slides:0,moves:0,keys:0,attempts:0,closed:0,shift:0,caption:0,jump:0,minGap:Infinity,heights:[]};
+    stats.push(a); where=file;paint('Loading '+file);
+    frame=document.createElement('iframe'); frame.width=390;frame.height=844;
+    frame.setAttribute('aria-hidden','true');
+    const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error('Frame failed'))});
+    frame.src=file;document.body.append(frame);
+    try{
+      await limit(loaded,8000,'Page load timed out');
+      const d=frame.contentDocument;
+      const css=d.createElement('style');
+      css.textContent='*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}';
+      d.head.append(css); one(d,'.personal');
+      await nextFrame();await limit(d.fonts.ready,5000,'Font timeout');await tick();
+      for(const [w,h] of sizes){
+        if(performance.now()>deadline)throw Error('360 s budget reached');
+        paint('Checking '+file+' '+w+'×'+h);
+        try{await runSize(d,w,h,a);completed++}catch(e){issue(e.message);d.querySelector('dialog[open]')?.close()}
+      }
+    }catch(e){issue(e.message)}finally{frame.remove()}
+  }
+  paint(completed===sizes.length*pages.length?'DONE':'INCOMPLETE');
+})().catch(e=>{issue(e.message);frame?.remove();paint('ERROR')});
+</script>

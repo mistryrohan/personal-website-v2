@@ -1,0 +1,319 @@
+.table {
+  position: relative;
+  width: min(60rem, 100% - clamp(1.35rem, 8vw - 0.3rem, 5rem));
+  margin: auto;
+  padding: 3.95rem 0 clamp(2rem, 7vw, 5rem);
+}
+.sheet {
+  --shift: 0px;
+  --angle: -0.18deg;
+  --pad: clamp(1.05rem, 5.35vw, 3.6rem);
+  background: var(--paper);
+  background-size: 100% 100%;
+  box-shadow: var(--relief), var(--contact);
+  padding: 3.75rem var(--pad) calc(var(--join) + 1.15rem);
+  position: relative;
+  /* Tilt the paper edge without sideways drift on very tall sheets. */
+  transform: translateX(var(--shift)) skewY(var(--angle));
+  transform-origin: top left;
+}
+.sheet + .sheet {
+  margin-top: calc(-1 * var(--join));
+  box-shadow:
+    var(--relief),
+    0 -1px 2px #2f190e22,
+    var(--contact);
+}
+.credentials,
+.more {
+  --shift: 1px;
+  --angle: 0.21deg;
+}
+.projects {
+  --shift: -1px;
+  --angle: -0.23deg;
+}
+.sheet.personal {
+  --angle: 0.18deg;
+  --shift: 1px;
+}
+.experience {
+  padding-top: clamp(1.55rem, 1.2rem + 1.6vw, 2.3rem);
+}
+.desk {
+  position: fixed;
+  top: max(clamp(7px, 1.3vw, 20px), env(safe-area-inset-top));
+  right: max(clamp(10px, 2.15vw, 26px), env(safe-area-inset-right));
+  z-index: 20;
+}
+.mode-toggle {
+  color: #302518;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fffaf0de;
+  box-shadow:
+    0 1px 2px #2b190e36,
+    0 3px 10px #29190821,
+    inset 0 1px #fff8;
+  transition:
+    color 0.22s,
+    background 0.22s;
+}
+[data-theme='dark'] .mode-toggle {
+  color: #fff6df;
+  background: #312b26f5;
+  box-shadow:
+    0 2px 10px #0005,
+    inset 0 0 0 1px #fff3;
+}
+.mode-toggle:hover {
+  color: var(--pen);
+}
+.mode-toggle:focus-visible {
+  outline: 2px solid var(--ink);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.2rem 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+footer a {
+  color: var(--muted);
+}
+/* The sheet and the turned edge share the same crease coordinates. */
+.personal.sheet {
+  --cut-x: 46px;
+  --cut-y: 46px;
+  --fold-high: #fffef7;
+  --fold-mid: #eeeae1;
+  --fold-shade: #d2cbbf;
+  --fold-edge: #b0a89b;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+  padding-bottom: clamp(1.25rem, 4.5vw, 2.8rem);
+  filter: drop-shadow(1px 2px 2px #22130255) drop-shadow(3px 6px 6px #29120628);
+}
+[data-theme='dark'] .personal {
+  --fold-high: #574b41;
+  --fold-mid: #3f362f;
+  --fold-shade: #2a241f;
+  --fold-edge: #171410;
+}
+.personal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  background-size: 100% 100%;
+  box-shadow: var(--relief);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut-y)),
+    calc(100% - var(--cut-x)) 100%,
+    0 100%
+  );
+}
+/* The only "Back to top" link sits beside the page number, clear of the resting corner. */
+.personal footer {
+  font-size: 1.09rem;
+  padding-top: 1rem;
+  border: none;
+  justify-content: flex-start;
+  column-gap: 1.5rem;
+}
+.dedication {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  width: 260px;
+  height: 260px;
+  /* Sits above the text, cut along the crease, so the turned corner hides what it covers. */
+  z-index: 3;
+  clip-path: polygon(
+    100% calc(100% + 24px - var(--cut-y)),
+    100% 100%,
+    calc(100% + 24px - var(--cut-x)) 100%
+  );
+  --lighting: linear-gradient(120deg, #ddd2bf8c, #fffaf1ad);
+  background-color: #eee6d8;
+  background-size: cover;
+  color: #5b3b2b;
+  text-align: right;
+  white-space: pre-line;
+  font: 400 19px/1.26 var(--hand);
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  padding: 0 10px 10px 0;
+}
+[data-theme='dark'] .dedication {
+  --lighting: linear-gradient(#2a231dec, #2a231dec);
+  color: #ffe4c4;
+}
+.corner {
+  --grip: 46px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: max(60px, var(--grip));
+  height: max(60px, var(--grip));
+  z-index: 3;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font: 1.15rem/1.2 var(--hand);
+  color: var(--pen);
+}
+.corner:active {
+  cursor: grabbing;
+}
+.corner:focus-visible {
+  outline-offset: 3px;
+}
+.corner > * {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.crease {
+  bottom: 0;
+  right: 0;
+  width: 280px;
+  height: 280px;
+  filter: drop-shadow(-3px -3px 4px #100a0436) drop-shadow(-1px -1px 1px #100a0429);
+}
+.personal footer {
+  margin-top: clamp(0rem, 5vw - 1rem, 2rem);
+  /* Leaves room for the resting corner only. Lifted, it may cover the email and links. */
+  padding-right: 2.6rem;
+}
+.sheet.personal::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #fff3;
+  box-shadow: 0 -1px 2px #311e0d3b;
+  pointer-events: none;
+}
+
+/* A single crop keeps the grain continuous through rotations. */
+#surface {
+  background-position: center;
+  background-size: cover;
+  filter: sepia(0.35) saturate(1.6) contrast(1.07) brightness(0.94);
+}
+[data-theme='dark'] #surface {
+  filter: sepia(0.55) saturate(1.8) brightness(0.36) contrast(1.13);
+}
+
+.table .sheet {
+  --lighting: linear-gradient(105deg, #fffdf6ac, #fffdfc88 74%, #fffdf699 99.5%, #fefcf8c9);
+  --contact: 1px 1px 2px #26150555, 4px 3px 6px #29140639, 9px 9px 20px #311c0d24;
+}
+[data-theme='dark'] .table .sheet {
+  --lighting: linear-gradient(113deg, #211b17e1, #181412e6);
+  --contact: 1px 1px 3px #090502ae, 5px 5px 8px #10070383, 10px 11px 20px #10070341;
+}
+/* The cover has a single staple on its photo. */
+.staple {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  aspect-ratio: 365/110;
+  filter: drop-shadow(0.5px 1px 0.55px #271b142e);
+}
+.staple[data-side='right'] {
+  aspect-ratio: 364/136;
+}
+.sheet > .staple {
+  top: 0.67rem;
+}
+.sheet > .staple[data-side='left'] {
+  left: var(--inset-l, 1.12rem);
+  transform: rotate(var(--tilt-l, -11deg));
+}
+.sheet > .staple[data-side='right'] {
+  right: var(--inset-r, 1.18rem);
+  top: 0.52rem;
+  transform: rotate(var(--tilt-r, 14deg));
+}
+
+.sheet.credentials {
+  --tilt-l: -3deg;
+  --tilt-r: 5deg;
+  --inset-l: 2.16rem;
+  --inset-r: 2.4rem;
+}
+.sheet.projects {
+  --tilt-l: -17deg;
+  --tilt-r: 16deg;
+  --inset-l: 1.24rem;
+  --inset-r: 1.35rem;
+}
+.sheet.personal {
+  --tilt-l: -9deg;
+  --tilt-r: 8deg;
+  --inset-l: 1.85rem;
+  --inset-r: 1.56rem;
+}
+.photo-print > .staple {
+  transform: rotate(-16deg);
+}
+[data-theme='dark'] .staple {
+  filter: brightness(1.23) drop-shadow(0 1px 1px #0007);
+}
+.sheet > .staple {
+  width: clamp(2.6rem, 2.2rem + 1.7vw, 3.32rem);
+}
+
+.photo-print > .staple {
+  width: clamp(2rem, 1rem + 4cqi, 3rem);
+  top: 4.4%;
+  left: 3.2%;
+}
+@media print {
+  .sheet .staple {
+    display: none;
+  }
+}
+
+@media screen {
+  #surface {
+    background-image:
+      linear-gradient(122deg, #ffdeb427, transparent 53%, #34150626), url('desk/desk.webp');
+  }
+  .staple[data-side='left'] {
+    background-image: url('desk/staple.webp');
+  }
+  .staple[data-side='right'] {
+    background-image: url('desk/staple-right.webp');
+  }
+  .sheet:not(.personal),
+  .personal::before,
+  .dedication,
+  .picture,
+  .photo-print,
+  .lookup {
+    background-image: var(--lighting), url('desk/fiber.webp');
+  }
+  .picture,
+  .photo-print,
+  .lookup {
+    --lighting: linear-gradient(transparent, transparent);
+  }
+}

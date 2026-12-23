@@ -1,30 +1,28 @@
 {
-  "name": "personalwebsite",
+  "name": "rohan-on-paper",
+  "version": "42.0.0",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "assets:desk": "node scripts/pack-desk.mjs",
+    "check": "tsc --noEmit",
+    "deploy": "npm test && gh-pages -d dist -b gh-pages -r https://github.com/mistryrohan/personal-website-v2.git -m \"Deploy portfolio\"",
+    "build": "npm run check && node build.mjs",
+    "test": "npm run build && node verify.mjs && npm run test:content",
+    "format": "prettier --write src scripts *.mjs",
+    "test:content": "node --test qa/*.test.mjs"
   },
   "dependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "eslint": "^10.14.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.6"
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "esbuild": "0.25.12",
+    "gh-pages": "6.3.0",
+    "pdfkit": "0.16.0",
+    "prettier": "3.5.3",
+    "typescript": "5.8.3"
   }
 }

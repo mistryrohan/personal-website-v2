@@ -1,0 +1,129 @@
+@media screen {
+  .stationery {
+    position: absolute;
+    inset: 0 4rem auto 0;
+    height: 3.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(0.6rem, 3.3vw, 2rem);
+    user-select: none;
+    pointer-events: none;
+    --shadow: drop-shadow(1px 1px 0.8px #2e19098c) drop-shadow(3px 4px 3px #2a140960);
+    --light: sepia(0.22) saturate(0.77) brightness(0.94);
+  }
+  [data-theme='dark'] .stationery {
+    --light: sepia(0.32) saturate(0.77) brightness(0.52);
+    --shadow: drop-shadow(1px 2px 1px #0a0603c9) drop-shadow(4px 5px 4px #0e060489);
+  }
+  .stationery > div {
+    position: relative;
+    flex: none;
+    width: var(--size);
+    transform: rotate(var(--angle));
+    filter: var(--shadow);
+    transition: filter 0.35s;
+  }
+  .stationery > div::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--photo) center / 100% 100% no-repeat;
+    filter: var(--light) saturate(var(--chroma, 1));
+    transition: filter 0.35s;
+  }
+  .eraser {
+    --photo: url('desk/eraser.webp');
+    aspect-ratio: 348 / 208;
+    --thickness: min(6vw, 1.4rem);
+    --size: calc(var(--thickness) * 348 / 208);
+    --angle: clamp(-10deg, atan2(24rem - 100vw, 84rem) - 5deg, -2deg);
+  }
+  .pencil {
+    --photo: url('desk/pencil.webp');
+    aspect-ratio: 10;
+    --size: min(54vw - 2.5rem, 21.5rem);
+    margin-left: auto;
+    --angle: -3.2deg;
+  }
+}
+
+/* Rohan's light switch, set inside the round theme button. Up is light mode, down is dark.
+   Both positions live in one image, so the first flip never waits for a download. */
+@media screen {
+  .light-switch {
+    width: 22px;
+    height: 36px;
+    border-radius: 1.5px;
+    background: url('desk/switch.webp') left center / 200% 100% no-repeat;
+    filter: sepia(0.2) saturate(0.95) drop-shadow(0.5px 1px 0.8px #2e190980);
+  }
+  [data-theme='dark'] .light-switch {
+    background-position-x: right;
+    filter: sepia(0.3) saturate(0.85) contrast(1.45) brightness(0.66)
+      drop-shadow(0.5px 1px 1px #0a0603c9);
+  }
+  @media (hover: hover) {
+    .mode-toggle:hover .light-switch {
+      filter: sepia(0.2) saturate(0.95) brightness(1.06) drop-shadow(0.5px 1px 0.8px #2e190980);
+    }
+    [data-theme='dark'] .mode-toggle:hover .light-switch {
+      filter: sepia(0.3) saturate(0.85) contrast(1.45) brightness(0.8)
+        drop-shadow(0.5px 1px 1px #0a0603c9);
+    }
+  }
+}
+
+/* On wide screens both strips of wood remain fixed when the paper scrolls. */
+@media screen and (min-width: 72rem) {
+  .stationery {
+    --margin-width: calc(50vw - 30rem);
+    --offset: min(13.5rem, var(--margin-width) / 2);
+    display: contents;
+  }
+  .stationery > div {
+    position: fixed;
+    left: calc(50% - 30rem - var(--offset));
+    transform: translate(-50%, -50%) rotate(var(--angle));
+  }
+  .stationery .eraser {
+    --thickness: min(4.1rem, var(--margin-width) * 0.33, 14svh);
+    /* Compensate for the six-degree tilt already in the photograph. */
+    --turn: clamp(-6deg, atan2(81rem - 100vw, 66rem), 6deg);
+    --angle: calc(-6deg + var(--turn));
+    top: calc(51svh + 28svh * sin(var(--turn)));
+    margin-left: clamp(0px, 8vw - 5.8rem, 1.1rem);
+    --shadow: drop-shadow(1px 1px 0.9px #2815049c) drop-shadow(3px 5px 3px #21100575);
+  }
+  .stationery .pencil {
+    --size: min(clamp(25rem, 38vw, 36rem), max(16rem, 100svh - 8.5rem));
+    --angle: calc(-90deg + clamp(3deg, atan2(40vw - 27.5rem, var(--size)), 16deg));
+    left: calc(50% + 30rem + var(--offset));
+    top: calc(var(--size) / 2 + clamp(6rem, 19svh, min(14rem, 100svh - var(--size) - 2rem)));
+    --shadow: drop-shadow(-1px 1px 1px #281705a3) drop-shadow(-4px 5px 4px #29170877);
+  }
+  [data-theme='dark'] .eraser {
+    --shadow: drop-shadow(1px 1px 1px #0a0502dd) drop-shadow(3px 5px 3px #1007019c);
+  }
+  [data-theme='dark'] .pencil {
+    --shadow: drop-shadow(-1px 1px 1px #110704de) drop-shadow(-4px 5px 4px #090404b3);
+  }
+}
+
+@keyframes settle-on-desk {
+  from {
+    opacity: 0;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @media (width < 72rem) {
+    .stationery {
+      animation: settle-on-desk 180ms ease-out;
+    }
+  }
+  @media (width >= 72rem) {
+    .stationery > div::before {
+      animation: settle-on-desk 180ms ease-out;
+    }
+  }
+}

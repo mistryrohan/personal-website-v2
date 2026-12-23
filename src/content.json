@@ -1,0 +1,199 @@
+{
+  "jobsPerSheet": 5,
+  "profile": {
+    "name": "Rohan Mistry",
+    "siteTitle": "Rohan Mistry's Portfolio",
+    "role": "Software Engineer",
+    "tagline": "Software engineer, builder, lifelong learner.",
+    "email": "mistryrohan222@gmail.com",
+    "github": "https://github.com/mistryrohan",
+    "linkedin": "https://www.linkedin.com/in/mistry-rohan/",
+    "portrait": "rohan.webp",
+    "portraitAlt": "Rohan Mistry wearing headphones",
+    "description": "Rohan Mistry, software engineer at MPAC and University of Toronto computer science graduate. Experience, projects, and a downloadable résumé."
+  },
+  "jobs": [
+    {
+      "role": "Software Engineer",
+      "dates": "September 2026 — Present",
+      "company": "Municipal Property Assessment Corporation (MPAC)",
+      "city": "Pickering, ON",
+      "points": [
+        "Supported an AI-assisted React 19 and Python 3.13 migration across 10+ micro-frontends and microservices, delivering a 3-month estimate in under 4 weeks while resolving styling, accessibility and security issues",
+        "Leveraged AI to solve bottlenecks for technical and non-technical teams, shipping a React property comparison dashboard, fixing legacy issues, and turning agent-driven scans into actionable tickets"
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "dates": "September 2025 — September 2026",
+      "company": "IQBank, University of Toronto",
+      "city": "Toronto, ON",
+      "points": [
+        "Built core features in React and TypeScript that scaled the platform from 200 to 600+ students in under a year",
+        "Created a Dockerized Playwright E2E suite across over 15 flows, cutting 3 hours of manual regression testing to under 20 minutes per release",
+        "Presented the product at the ARIA conference (1000+ attendees), turning live feedback into backlog items"
+      ]
+    },
+    {
+      "role": "Software Engineer Intern",
+      "dates": "May 2024 — August 2025",
+      "company": "BlueCat Networks",
+      "city": "Toronto, ON",
+      "points": [
+        "Developed Java REST API endpoints, fixed PostgreSQL queries, and wrote system tests in JUnit enabling real-time front-end updates and reducing test failures by 15%",
+        "Contributed to a TypeScript and React front-end overhaul, shipping new features and resolving 40+ defects for a platform serving 1000+ enterprise clients",
+        "Onboarded co-ops and Serbia team through code reviews and docs, cutting ramp-up time from 6 to 4 weeks"
+      ]
+    },
+    {
+      "role": "Software Developer",
+      "dates": "September 2023 — December 2023",
+      "company": "UNICEF",
+      "city": "Toronto, ON",
+      "points": [
+        "Developed an open-source React and Python web app deployed to 100+ UNICEF offices worldwide, eliminating third-party licensing dependencies and cutting dashboard setup time"
+      ]
+    },
+    {
+      "role": "Data Science Course Development Assistant",
+      "dates": "May 2023 — August 2023",
+      "company": "University of Toronto, Department of Statistics",
+      "city": "Toronto, ON",
+      "points": [
+        "Migrated course exercises from R to Python for 600+ students across 2 sections, and created Python unit tests that reduced TA grading time by 2 hours per assignment"
+      ]
+    }
+  ],
+  "education": {
+    "role": "Bachelor of Science, Computer Science",
+    "company": "University of Toronto",
+    "city": "Toronto, ON",
+    "dates": "June 2026",
+    "decoration": {
+      "finish": "sticker",
+      "image": "uoft-vinyl.webp"
+    }
+  },
+  "certifications": [
+    {
+      "role": "AWS Certified Solutions Architect – Associate",
+      "company": "Amazon Web Services",
+      "arrowNote": "work in progress"
+    },
+    {
+      "role": "CPR certification",
+      "company": "Lifesaving Society",
+      "decoration": {
+        "finish": "rubber",
+        "image": "lifesaving-seal.webp"
+      },
+      "dates": ""
+    }
+  ],
+  "tools": {
+    "Languages": "Python, TypeScript, JavaScript, Java, C/C++, HTML/CSS",
+    "Frameworks": "React, Flask, Next.js, Django, Pandas",
+    "Utilities": "PostgreSQL, AWS, JUnit, Jest, Vitest, Playwright, Selenium, Jenkins, Docker, AI-assisted development"
+  },
+  "projects": [
+    {
+      "title": "LSM-Tree Key-Value Store",
+      "body": "A C++ database engine I built from scratch with an LSM-tree, Bloom filters and a buffer pool.",
+      "tech": "C++ · GoogleTest · GitHub Actions",
+      "showOnResume": true,
+      "note": "(Please reach out to get access to the repository)",
+      "image": "lsm-tree.webp",
+      "alt": "Diagram of sorted files merging into one larger sorted file"
+    },
+    {
+      "title": "RAG Project",
+      "body": "In the works: a chatbot-style application that answers questions using publicly available government data. I'm building it to learn more about RAG and its techniques.",
+      "image": "rag.webp",
+      "alt": "A hand wiping a counter with a blue rag",
+      "focus": "72% 50%"
+    },
+    {
+      "title": "This website",
+      "body": "I already know how to build websites, and AI can write most of the code now. So I wanted to see how much human taste I could add. A site like this might take a day or two. I spent the extra time making it feel like me.",
+      "tech": "React · CSS · esbuild",
+      "image": "this-website.webp",
+      "alt": "The Projects page of this website in dark mode",
+      "focus": "50% 0%"
+    },
+    {
+      "title": "CLI-fy",
+      "body": "A terminal-style Spotify statistics visualizer that lists your top artists and songs.",
+      "tech": "Next.js · React · JavaScript · Vercel",
+      "image": "cli-fy.webp",
+      "alt": "CLI-fy listing my top five Spotify artists in a terminal window",
+      "showOnResume": true,
+      "repo": "https://github.com/mistryrohan/clify"
+    },
+    {
+      "title": "Image AI Pac-Man",
+      "body": "Pac-Man with a story layer added through Cohere's APIs. Made at UofTHacks 11 in a team of 4.",
+      "tech": "Python · PyGame",
+      "image": "pac-man.webp",
+      "alt": "A Pac-Man maze with three ghosts",
+      "repo": "https://github.com/mistryrohan/Image-AI-Pac-Man",
+      "focus": "50% 12%"
+    }
+  ],
+  "interests": [
+    {
+      "title": "Sports",
+      "body": "I love watching and playing sports, whether it's soccer, basketball or baseball. I've been a Toronto Raptors and Chelsea fan almost my entire life. When my friends are free, we're usually playing something. I may not be the craziest player, but I still love it.",
+      "image": "raptors-game.webp",
+      "alt": "A Toronto Raptors home game, seen from behind the basket",
+      "focus": "50% 77%"
+    },
+    {
+      "title": "Music",
+      "body": "I mostly listen to hip hop and R&B, but I'm getting into new genres through my friends' recommendations. I love going to concerts and ending up in the occasional mosh pit. I also have great taste, according to me.",
+      "image": "don-toliver.webp",
+      "alt": "Don Toliver on stage under a purple spotlight",
+      "focus": "50% 76%"
+    },
+    {
+      "title": "Learning",
+      "body": "I believe seeking knowledge is an end in itself, and I try to live by that. It could be software, philosophy, religion, changing brake pads or earning a Lifesaving Society certificate. I'm a holistic learner, and I appreciate how much there is out there to learn.",
+      "image": "thinking-monkey.webp",
+      "alt": "A painting of a monkey in glasses, thinking over a book",
+      "focus": "50% 57%"
+    },
+    {
+      "title": "Human Connection",
+      "body": "I like to make time for my friends and family, whether that's hitting the gym, grabbing food, going shopping or just hanging out. Sometimes it's a phone call, a random text or a meme. I think human connection is one of the foundations of a good life. It's truly a gift, so I try to make the most of it.",
+      "image": "blue-jays-crowd.webp",
+      "alt": "Fans cheering together at a Toronto Blue Jays game",
+      "focus": "50% 86%"
+    }
+  ],
+  "labels": {
+    "resume": "Résumé",
+    "experience": "Experience",
+    "education": "Education",
+    "certifications": "Certifications and Study",
+    "tools": "Tools",
+    "projects": "Projects",
+    "interests": "Off The Clock",
+    "contact": "Reach Out",
+    "top": "Back to top",
+    "copy": "Copy email",
+    "copied": "Copied",
+    "selected": "Email selected",
+    "lift": "Reveal thank-you note",
+    "fold": "Close thank-you note",
+    "note": ["Thanks for", "visiting!", "— Rohan"],
+    "page": "page",
+    "of": "of",
+    "pdfProjects": "Selected Projects"
+  },
+  "demo": {
+    "title": "Try a Bloom filter",
+    "summary": "File contains “map” and “log”.",
+    "miss": "One bit is zero. Skip this file.",
+    "hit": "Both bits are set. Check the file. Key found.",
+    "falsePositive": "Both bits are set, but the key is absent. A false positive."
+  }
+}

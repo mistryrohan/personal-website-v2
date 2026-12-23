@@ -1,0 +1,357 @@
+.header {
+  position: relative;
+  container-type: inline-size;
+  border-bottom: 1.5px solid;
+}
+/* Two layouts, measured from the inside of the paper. Narrow: icons under the name and the
+   tagline across the sheet. Wide: icons on the name's line and the tagline beside the photo. */
+.header > * {
+  --photo: clamp(4.5rem, 2.3rem + 15cqi, 10.1rem);
+  --indent: clamp(4.8rem, 2.7rem + 14cqi, 10rem);
+  --title: min(0.78rem + 6.3cqi, 4.05rem, (100cqi - var(--indent))/5.58);
+  --row: calc(var(--title) * 1.2);
+  --icons: clamp(132px, 117px + 4cqi, 148px);
+  --icon-top: var(--row);
+  --icon-left: calc(var(--indent) - 0.5rem);
+  --offset: 0px;
+}
+@container (width >= 38.5rem) {
+  .header > * {
+    --icon-top: calc((var(--row) - 44px) / 2);
+    --icon-left: calc(100cqi - var(--icons));
+    --offset: var(--indent);
+  }
+}
+.photo-print {
+  position: absolute;
+  top: calc(-0.45rem - 0.9cqi);
+  left: clamp(-2rem, 2px - 4cqi, -0.4rem);
+  width: var(--photo);
+  aspect-ratio: 1;
+  z-index: 2;
+  transform: rotate(-3.7deg);
+  transform-origin: 14% 11%;
+  box-shadow:
+    0 1px 2px #24140742,
+    2px 4px 4px -2px #27140030,
+    4px 9px 11px -8px #351e0b63;
+}
+.picture,
+.photo-print {
+  cursor: zoom-in;
+  display: block;
+  background-color: var(--print);
+  background-size: cover;
+  background-blend-mode: soft-light;
+}
+.photo-print img {
+  position: absolute;
+  inset: 4% 4% 6%;
+  width: 92%;
+  height: 90%;
+  object-fit: cover;
+}
+.identity {
+  padding-left: var(--indent);
+  min-height: max(var(--row), var(--icon-top) + 44px);
+}
+h1 {
+  font: 400 var(--title) / 1.2 var(--hand);
+  white-space: nowrap;
+  width: fit-content;
+}
+.social,
+.profiles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.social {
+  position: absolute;
+  width: var(--icons);
+  top: var(--icon-top);
+  left: var(--icon-left);
+}
+.social a {
+  text-decoration: none;
+}
+.social svg {
+  width: clamp(27px, 22px + 1.4cqi, 33px);
+  height: auto;
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.8rem;
+  margin: 0.42rem 0 0 var(--offset);
+}
+.bio {
+  width: fit-content;
+  color: var(--ink);
+  font-size: clamp(1.14rem, 1.08rem + 0.275cqi, 1.22rem);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.quick {
+  font-size: min(1.19rem, 1.02rem + 0.33cqi, 7.05cqi);
+  gap: 0.28rem;
+  text-decoration-color: color-mix(in srgb, var(--pen), transparent 40%);
+  text-underline-offset: 5px;
+}
+.quick:hover {
+  text-decoration-color: var(--pen);
+}
+.quick svg {
+  width: 1.07em;
+  height: 1.07em;
+  stroke-width: 2.5;
+}
+/* Every date sits on the right, or every date sits under its role. Never a mix. */
+.entry-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.12rem 1rem;
+  flex-wrap: wrap;
+}
+.entry-line h3,
+.dates {
+  max-width: 100%;
+  min-width: 0;
+  text-wrap: balance;
+}
+.work .entry-line {
+  flex-wrap: nowrap;
+}
+.work .dates {
+  flex: none;
+}
+@media (width < 36rem) {
+  .work .entry-line {
+    flex-direction: column;
+  }
+}
+/* The tagline needs the full width on the smallest phones. */
+@container (width < 18rem) {
+  .intro {
+    grid-template-columns: 1fr;
+  }
+  .quick {
+    justify-self: start;
+  }
+}
+h2 {
+  font: 400 2.18rem/1.1 var(--hand);
+  margin-bottom: 1.12rem;
+}
+h3 {
+  font: 400 clamp(1.36rem, 1.27rem + 0.4vw, 1.52rem) / 1.26 var(--hand);
+}
+.experience .work,
+.experience .credentials-content {
+  margin-top: clamp(1.3rem, 4vw, 2.55rem);
+}
+.entry + .entry {
+  margin-top: clamp(1.4rem, 1.14rem + 1.1vw, 1.85rem);
+}
+/* A pen note in the margin. The arrow points left at the title, or up at it on phones. */
+.entry-with-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.2rem 1.1rem;
+}
+.arrow-note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.1rem;
+  font-size: clamp(1.2rem, 1.14rem + 0.2vw, 1.3rem);
+  line-height: 1.2;
+  color: var(--pen);
+  rotate: -2deg;
+}
+.arrow-note svg {
+  width: 3.1rem;
+  height: 1.55rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container (width < 43rem) {
+  .entry-with-note {
+    flex-direction: column;
+  }
+  .arrow-note {
+    margin: 0.35rem 0 0 1rem;
+  }
+  .arrow-note svg {
+    width: 2.6rem;
+    height: 1.3rem;
+    rotate: 48deg;
+  }
+}
+.entry > p {
+  margin-top: 0.13rem;
+}
+.entry {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.city-name {
+  text-wrap: pretty;
+}
+.dates,
+.city-name,
+.tech,
+footer {
+  color: var(--muted);
+}
+.dates,
+.tech,
+footer,
+.copy {
+  font-size: clamp(1.12rem, 1.08rem + 0.15vw, 1.16rem);
+}
+h1,
+h2,
+h3,
+dt,
+.choices [aria-pressed='true'] {
+  -webkit-text-stroke: 0.014em;
+}
+h1 {
+  -webkit-text-stroke: 0;
+}
+.entry li,
+.entry p,
+dd,
+figcaption p {
+  word-spacing: 0.04em;
+}
+ul {
+  padding-left: 1.21rem;
+  margin-top: 0.38rem;
+}
+li {
+  padding-left: 0.15rem;
+}
+li + li {
+  margin-top: 0.18rem;
+}
+li::marker {
+  font-size: 0.83em;
+}
+.credentials-content section + section {
+  border-top: 1px solid var(--line);
+  padding-top: 1.8rem;
+  margin-top: 2.05rem;
+}
+dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.14rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+dl > div + div {
+  margin-top: 0.6rem;
+}
+dt {
+  flex: 0 1 8.2rem;
+  font-weight: 400;
+}
+dd {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.reach-out {
+  border-top: 1.5px solid;
+  margin-top: 1.6rem;
+  padding-top: 1.65rem;
+}
+.reach-out h2 {
+  margin-bottom: 0.48rem;
+}
+.email-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  container-type: inline-size;
+}
+.email-address {
+  font: 400 min(2.52rem, (100cqi - 48px)/11.1) / 1.22 var(--hand);
+  white-space: nowrap;
+  -webkit-text-stroke: 0.006em;
+  text-decoration: none;
+  color: var(--pen);
+}
+.email-address:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.copy {
+  position: relative;
+  color: var(--muted);
+  border-radius: 0.35rem;
+}
+.copy svg {
+  width: 25px;
+  height: 25px;
+}
+.copy:hover,
+.copy:focus-visible {
+  background: color-mix(in srgb, var(--pen) 8%, transparent);
+}
+.copy-tip {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  font-size: 0.91em;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+  padding: 0.24em 0.7em;
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 5px #170a0626;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.2rem;
+  transition:
+    opacity 0.14s,
+    translate 0.14s;
+}
+.copy:focus-visible .copy-tip,
+.copy-tip[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+}
+@media (hover: hover) {
+  .copy:hover .copy-tip {
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+  }
+}
+.profiles {
+  gap: clamp(1.35rem, 4vw, 2.15rem);
+  margin-top: 0.7rem;
+  width: fit-content;
+  position: relative;
+  z-index: 2;
+}
+.profiles a {
+  gap: 0.5rem;
+  text-decoration: none;
+}
+.profiles a:hover {
+  text-decoration: underline;
+}
+.profiles svg {
+  width: 25px;
+  height: 25px;
+}

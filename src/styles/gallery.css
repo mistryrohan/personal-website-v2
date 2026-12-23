@@ -1,0 +1,340 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  overflow: visible;
+  outline: none;
+}
+.viewer::backdrop {
+  background: rgba(17, 12, 9, 0.88);
+}
+.viewer img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 94vw;
+  max-height: 88vh;
+  max-height: 88dvh;
+  object-fit: contain;
+  box-shadow: 0 10px 42px #0005;
+}
+.close {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  background: #181512d6;
+  color: white;
+  border-radius: 50%;
+  z-index: 1;
+}
+.close:focus-visible {
+  outline-color: white;
+}
+.close:hover {
+  color: white;
+  background: #463e37;
+}
+
+.note {
+  font: 1.3rem/1.24 var(--hand);
+  color: var(--pen);
+}
+.gallery h2 {
+  font-size: clamp(2rem, 1.74rem + 1.2vw, 2.42rem);
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+.slides {
+  display: grid;
+  grid-template-columns: 100%;
+  /* Shared media, headline and description rows include inactive slides. */
+  grid-template-rows: auto auto 1fr;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  padding: 0.55rem 0.25rem 0.8rem;
+  container-type: inline-size;
+}
+
+/* Two layouts: photo above its caption, or photo beside it. */
+.slides figure {
+  --art: 100cqi;
+  --inset: 0px;
+  --title-limit: 8.1cqi;
+  grid-area: 1 / 1 / 4;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: subgrid;
+}
+.slides figure.text-only {
+  display: block;
+}
+.text-only figcaption {
+  display: block;
+  margin: 0;
+  max-width: 60ch;
+}
+figure[aria-hidden='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.picture,
+.lookup {
+  grid-area: 1 / 1;
+  align-self: start;
+  width: var(--art);
+  padding: 0.45rem 0.45rem 0.8rem;
+  box-shadow:
+    1px 2px 2px #23180036,
+    3px 6px 9px -6px #24160255;
+  transform: rotate(-1.24deg);
+  background-color: var(--print);
+  background-size: cover;
+  background-blend-mode: soft-light;
+}
+.reserved-print::before {
+  content: '';
+}
+.picture img,
+.reserved-print::before {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 300/190;
+  object-fit: cover;
+}
+.personal .picture {
+  transform: rotate(0.92deg);
+}
+figcaption {
+  grid-area: 2/1/4;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-left: var(--inset);
+  margin-top: 1.3rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+figcaption h3 {
+  /* The cqi limit keeps the longest title on one line, so no slide reserves an empty row. */
+  font: 400 min(1.32rem + 0.8vw, 1.8rem, var(--title-limit)) / 1.12 var(--hand);
+  margin-bottom: 0.6rem;
+  align-self: start;
+}
+.tech {
+  margin-top: 0.75rem;
+}
+/* A 44px target that does not make the title row taller. */
+.repo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -14px 0 -14px 0.1rem;
+  vertical-align: middle;
+}
+.repo svg {
+  width: 23px;
+  height: 23px;
+}
+.item-note {
+  margin-top: 0.3rem;
+  font-size: 0.92em;
+  color: var(--muted);
+}
+/* Off The Clock captions run longer, so they sit a step below the body size. */
+.personal .description {
+  font-size: clamp(1.18rem, 1.135rem + 0.17vw, 1.25rem);
+  text-wrap: pretty;
+  line-height: 1.42;
+}
+
+.lookup {
+  color: #2b211a;
+  --pen: #87431e;
+  /* Fit the interactive example close to the photo height on phones. */
+  padding: clamp(0.56rem, 2cqi, 1rem) clamp(0.66rem, 2.5cqi, 1.25rem);
+  font-size: clamp(1.06rem, 0.95rem + 0.55cqi, 1.21rem);
+  line-height: clamp(1.3rem, 1rem + 1.5cqi, 1.77rem);
+  min-height: clamp(12.7rem, 10rem + 12cqi, 15.9rem);
+}
+.lookup .note {
+  margin-bottom: 0.26rem;
+  font-size: clamp(1.35rem, 1.2rem + 0.8cqi, 1.58rem);
+  -webkit-text-stroke: 0.012em;
+}
+/* Match the photo height on the other slides when stacked. */
+@container (width < 38rem) {
+  .lookup {
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+  }
+}
+@container (width >= 38rem) {
+  .slides figure {
+    --art: 49cqi;
+    --inset: calc(var(--art) + clamp(1.4rem, 4cqi, 2.15rem));
+    --title-limit: 3.85cqi;
+  }
+  .picture,
+  .lookup {
+    grid-row: 1 / 4;
+  }
+  figcaption {
+    margin-top: 0.25rem;
+  }
+}
+.choices,
+.bits {
+  display: flex;
+  align-items: center;
+}
+.choices {
+  gap: clamp(0.25rem, 1.2cqi, 0.65rem);
+  margin: clamp(0px, 1cqi - 0.25rem, 0.25rem) 0;
+}
+.choices button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.choices [aria-pressed='true'] {
+  color: var(--pen);
+  font-weight: 400;
+  text-decoration-thickness: 2px;
+}
+.bits {
+  border: 1px solid #98846c;
+}
+.bits span {
+  flex: 1;
+  line-height: clamp(1.7rem, 1.4rem + 1.5cqi, 2.15rem);
+  text-align: center;
+}
+.bits span + span {
+  border-left: 1px solid #98846c;
+}
+.marked {
+  background: #884421;
+  color: #fff;
+}
+.result {
+  display: grid;
+  margin-top: clamp(0.4rem, 1.4cqi, 0.7rem);
+}
+.result p {
+  grid-area: 1/1;
+}
+.result [aria-hidden] {
+  visibility: hidden;
+}
+.slider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.22rem, 0.85vw, 0.45rem);
+  margin-top: 0.65rem;
+}
+.slider output {
+  font: 1.28rem var(--hand);
+  min-width: 4.4rem;
+  text-align: center;
+  color: var(--pen);
+}
+.slider input {
+  height: 44px;
+  min-width: 0;
+  width: min(15rem, 40%);
+  cursor: pointer;
+  appearance: none;
+  background: none;
+  margin: 0;
+}
+.slider input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--muted);
+}
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--pen);
+  margin-top: -6px;
+}
+.slider input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: var(--pen);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+}
+.slider input::-moz-range-track {
+  height: 1px;
+  background: var(--muted);
+}
+
+.project-index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: clamp(0.95rem, 2.3vw, 1.8rem);
+  margin: -0.52rem 0 0.16rem;
+  font-size: clamp(1rem, 0.94rem + 0.2vw, 1.1rem);
+  line-height: 1.2;
+}
+.project-index button {
+  min-width: 0;
+  position: relative;
+  color: var(--ink);
+  text-align: left;
+}
+.project-index button[aria-pressed='false']:hover::after {
+  opacity: 0.45;
+}
+.project-index button:is(:hover, [aria-pressed='true'])::after {
+  content: '';
+  position: absolute;
+  bottom: 0.29rem;
+  left: -1%;
+  width: 102%;
+  height: 3px;
+  border-top: 2px solid currentColor;
+  border-radius: 60% 40%;
+  transform: rotate(-1.4deg);
+}
+
+/* The inactive prints reserve the same space without requesting every photo. */
+.project-picker {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem;
+  margin-bottom: 0.16rem;
+  font: inherit;
+  font-size: clamp(1rem, 0.94rem + 0.2vw, 1.1rem);
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.project-index button,
+figcaption h3 a {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+}
+.slider output {
+  white-space: nowrap;
+}
