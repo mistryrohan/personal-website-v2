@@ -76,6 +76,7 @@ npm test
 
 Open `exports/Rohan-Mistry-V42.html` directly for an offline preview. For a hosted site, serve the contents of `dist/` together, including `Rohan-Mistry-Resume.pdf`. Each successful build replaces the entire generated `dist/` directory. Keep your own edits in `src/`.
 
+- `npm run dev` previews the site at http://localhost:3000. It rebuilds and refreshes the browser when you save a file in `src/`. Press Ctrl+C to stop it.
 - `npm run check` checks TypeScript.
 - `npm run build` checks types and builds the static site, PDF and offline file.
 - `npm test` builds and checks both outputs, including the page fold and staple placement.
