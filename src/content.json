@@ -115,7 +115,7 @@
     {
       "title": "This website",
       "body": "I already know how to build websites, and AI can write most of the code now. So I wanted to see how much human taste I could add. A site like this might take a day or two. I spent the extra time making it feel like me.",
-      "tech": "React · CSS · esbuild",
+      "tech": "React · CSS",
       "image": "this-website.webp",
       "alt": "The Projects page of this website in dark mode",
       "focus": "50% 0%"
@@ -142,7 +142,7 @@
   "interests": [
     {
       "title": "Sports",
-      "body": "I love watching and playing sports, whether it's soccer, basketball or baseball. I've been a Toronto Raptors and Chelsea fan almost my entire life. When my friends are free, we're usually playing something. I may not be the craziest player, but I still love it.",
+      "body": "I love watching and playing sports, my favourites being soccer, basketball, and baseball. I've been a Toronto Raptors and Chelsea fan almost my entire life. When my friends are free, we're usually playing something. I may not be the craziest player, but I still love it.",
       "image": "raptors-game.webp",
       "alt": "A Toronto Raptors home game, seen from behind the basket",
       "focus": "50% 77%"
@@ -156,14 +156,14 @@
     },
     {
       "title": "Learning",
-      "body": "I believe seeking knowledge is an end in itself, and I try to live by that. It could be software, philosophy, religion, changing brake pads or earning a Lifesaving Society certificate. I'm a holistic learner, and I appreciate how much there is out there to learn.",
+      "body": "I believe seeking knowledge is an end in itself, and I try to live by that. It could be software, philosophy, religion, changing brake pads on a car, or even earning a Lifesaving Society certificate. I'm a holistic learner, and I appreciate how much there is out there to learn.",
       "image": "thinking-monkey.webp",
       "alt": "A painting of a monkey in glasses, thinking over a book",
       "focus": "50% 57%"
     },
     {
       "title": "Human Connection",
-      "body": "I like to make time for my friends and family, whether that's hitting the gym, grabbing food, going shopping or just hanging out. Sometimes it's a phone call, a random text or a meme. I think human connection is one of the foundations of a good life. It's truly a gift, so I try to make the most of it.",
+      "body": "I like to make time for my friends and family, whether that is grabbing food, going shopping, or just hanging out. Sometimes it's just as simple as a phone call. I think human connection is one of the foundations of a good life. It's truly a gift, so I try to make the most of it.",
       "image": "blue-jays-crowd.webp",
       "alt": "Fans cheering together at a Toronto Blue Jays game",
       "focus": "50% 86%"
