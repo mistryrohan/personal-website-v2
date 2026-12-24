@@ -101,7 +101,7 @@ export function Corner() {
     settle(Math.abs(change) > 24 ? change > 0 : pose.current.distance > (closed + lifted) / 2);
   }
   return (
-    <>
+    <div className="fold">
       <div className="dedication" id="dedication" aria-hidden={!open}>
         <span>{labels.note.join('\n')}</span>
       </div>
@@ -158,6 +158,6 @@ export function Corner() {
           />
         </svg>
       </button>
-    </>
+    </div>
   );
 }

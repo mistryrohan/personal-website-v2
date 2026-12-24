@@ -53,7 +53,11 @@ for (const document of [hosted, offline]) {
   assert.ok(!body.includes('[YEAR]'));
 }
 assert.ok(offline.includes('data:application/pdf;base64,' + resume.toString('base64')));
-assert.ok(offline.includes('data:font/woff2;base64,'));
+for (const document of [hosted, offline])
+  assert.ok(
+    document.includes('data:font/woff2;base64,'),
+    'The handwriting belongs inside the page',
+  );
 assert.ok(!hosted.includes('data:application/pdf'));
 assert.ok(hosted.includes('href="Rohan-Mistry-Resume.pdf"'));
 assert.ok(!/(Arial|Georgia|Tinos|sans-serif)/i.test(read('dist/portfolio.css')));

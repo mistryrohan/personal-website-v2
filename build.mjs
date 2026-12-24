@@ -64,7 +64,7 @@ const iconFiles = ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'];
 function escape(text) {
   return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
-function template({ html, style, script, icons, preload = '', gaId }) {
+function template({ html, style, script, icons, gaId }) {
   return `<!doctype html>
 <html lang="en-CA" data-theme="light"${gaId ? ' data-ga-id="' + gaId + '"' : ''}>
 <head>
@@ -73,7 +73,6 @@ function template({ html, style, script, icons, preload = '', gaId }) {
 <title>${escape(profile.siteTitle)}</title>
 <meta name="description" content="${escape(profile.description)}">
 ${icons}
-${preload}
 <script>try{if(localStorage.getItem("paper-theme")==="dark") document.documentElement.dataset.theme="dark"}catch{}</script>
 ${style}
 </head>
@@ -131,16 +130,18 @@ async function compile(offline) {
 // Start clean so a removed photo or an old prototype can never ride along.
 const output = mkdtempSync('.dist-');
 try {
-  for (const dir of ['desk', 'fonts', 'images']) mkdirSync(output + '/' + dir);
+  for (const dir of ['desk', 'images']) mkdirSync(output + '/' + dir);
   mkdirSync('exports', { recursive: true });
   for (const image of new Set(images)) copyAsset('images/' + image);
   const css = ['base', 'paper', 'stationery', 'profile', 'marks', 'gallery', 'print']
     .map((name) => readFileSync('src/styles/' + name + '.css', 'utf8'))
     .join('\n');
-  const embedded = css.replace(/url\(['"]([^'"]+)['"]\)/g, (_, path) => {
-    copyAsset(path);
-    return 'url("' + dataUrl('src/assets/' + path) + '")';
-  });
+  const assetUrl = /url\(['"]([^'"]+)['"]\)/g;
+  const embedAsset = (_, path) => 'url("' + dataUrl('src/assets/' + path) + '")';
+  for (const [, path] of css.matchAll(assetUrl)) copyAsset(path);
+  const embedded = css.replace(assetUrl, embedAsset);
+  // On a slow connection a separate font file shares the line with every image. Text needs it first.
+  const font = readFileSync('src/styles/font.css', 'utf8').replace(assetUrl, embedAsset);
   if (existsSync(ownResume)) {
     if (readFileSync(ownResume).subarray(0, 5).toString() !== '%PDF-')
       throw new Error(ownResume + ' is not a PDF');
@@ -163,9 +164,7 @@ try {
         '<link rel="icon" href="favicon.ico" sizes="32x32">\n' +
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">\n' +
         '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
-      style: '<link rel="stylesheet" href="portfolio.css">',
-      preload:
-        '<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/rohan.woff2">',
+      style: '<link rel="stylesheet" href="portfolio.css">\n<style>' + font + '</style>',
       script: '<script defer src="portfolio.js"></script>',
     }),
   );
@@ -175,7 +174,7 @@ try {
     template({
       html: standalone.html,
       icons: '<link rel="icon" href="' + dataUrl('src/assets/icons/favicon.svg') + '">',
-      style: '<style>' + embedded + '</style>',
+      style: '<style>' + font + embedded + '</style>',
       script: '<script>' + standalone.js.replaceAll('</script', '<\\/script') + '</script>',
     }),
   );

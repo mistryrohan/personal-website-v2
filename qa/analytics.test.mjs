@@ -12,8 +12,9 @@ test('GA4 stays off without a hosted ID and never queues the query or fragment',
     write: false,
   });
   const scripts = [];
+  const pageEvents = {};
   const context = {
-    window: {},
+    window: { addEventListener: (event, listener) => (pageEvents[event] = listener) },
     location: {
       protocol: 'https:',
       origin: 'https://example.com',
@@ -21,7 +22,11 @@ test('GA4 stays off without a hosted ID and never queues the query or fragment',
       search: '?email=hidden',
       hash: '#private',
     },
-    document: { createElement: () => ({}), head: { append: (el) => scripts.push(el) } },
+    document: {
+      readyState: 'loading',
+      createElement: () => ({}),
+      head: { append: (el) => scripts.push(el) },
+    },
   };
   runInNewContext(outputFiles[0].text, context);
   const { startAnalytics, track } = context.analytics;
@@ -36,6 +41,8 @@ test('GA4 stays off without a hosted ID and never queues the query or fragment',
   startAnalytics('G-TEST123456');
   startAnalytics('G-TEST123456');
   track('project_select', 4);
+  assert.equal(scripts.length, 0, 'Google waits until the page has loaded');
+  pageEvents.load();
   assert.equal(scripts.length, 1);
   const queue = context.window.dataLayer;
   assert.equal(queue.length, 3);

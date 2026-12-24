@@ -1,0 +1,7 @@
+/* The build places this inside the page, so the handwriting never waits behind other files. */
+@font-face {
+  font-family: 'Rohan Hand';
+  src: url('fonts/rohan.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}

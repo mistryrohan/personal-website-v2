@@ -24,10 +24,15 @@ export function startAnalytics(id: string | undefined) {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
-  document.head.append(script);
+  function loadGoogleTag() {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(script);
+  }
+  // Google's script is a large download, so the page goes first. Clicks are queued until then.
+  if (document.readyState === 'complete') loadGoogleTag();
+  else window.addEventListener('load', loadGoogleTag, { once: true });
   send = (event, position) => tag('event', event, position ? { project_number: position } : {});
 }
 
