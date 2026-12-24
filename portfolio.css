@@ -10,6 +10,8 @@
   --relief: inset 0 1px 0 #fff8, inset 1px 0 0 #fff4, inset -1px 0 0 #1a100c19;
   --join: 2.4rem;
 }
+/* Light and dark swap in a single frame. Don't add transitions to themed colours, filters or
+   shadows: box shadows and images can't keep pace, so the page would change in pieces. */
 [data-theme='dark'] {
   color-scheme: dark;
   --paper: #322b25;
@@ -48,7 +50,6 @@ body {
   width: 100%;
   height: 100%;
   z-index: -2;
-  transition: filter 0.35s;
 }
 a,
 button {
@@ -219,9 +220,6 @@ html:has(dialog[open]) .desk {
     0 1px 2px #2b190e36,
     0 3px 10px #29190821,
     inset 0 1px #fff8;
-  transition:
-    color 0.22s,
-    background 0.22s;
 }
 [data-theme='dark'] .mode-toggle {
   color: #fff6df;
@@ -547,7 +545,6 @@ footer a {
     width: var(--size);
     transform: rotate(var(--angle));
     filter: var(--shadow);
-    transition: filter 0.35s;
   }
   .stationery > div::before {
     content: '';
@@ -555,7 +552,6 @@ footer a {
     inset: 0;
     background: var(--photo) center / 100% 100% no-repeat;
     filter: var(--light) saturate(var(--chroma, 1));
-    transition: filter 0.35s;
   }
   .eraser {
     --photo: url('desk/eraser.webp');
@@ -1062,7 +1058,6 @@ dd {
     background: var(--art) center/contain no-repeat;
     filter: drop-shadow(0 0 0.65px #fffcf2) sepia(0.115) brightness(0.975) saturate(0.92)
       drop-shadow(0.28px 0.58px 0.38px #331d0b8f) drop-shadow(0.65px 1.05px 0.95px #371f0e42);
-    transition: filter 0.35s;
   }
   [data-finish='sticker'] .paper-mark::after {
     mask: var(--art) center/contain no-repeat;
@@ -1075,7 +1070,6 @@ dd {
       transparent 65%,
       #38240820
     );
-    transition: opacity 0.35s;
   }
   [data-theme='dark'] [data-finish='sticker'] .paper-mark::before {
     filter: drop-shadow(0 0 0.65px #fffcf2) sepia(0.28) saturate(0.75) brightness(0.68)
@@ -1128,7 +1122,6 @@ dd {
     translate: 0 0.09rem;
     /* A hairline at the contact edge keeps the base flush with the sheet. */
     filter: drop-shadow(0.12px 0.32px 0.28px #23190e47);
-    transition: filter 0.35s;
   }
   [data-finish='rubber'] .paper-mark::before {
     content: '';
