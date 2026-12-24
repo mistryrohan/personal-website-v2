@@ -7,7 +7,7 @@
     "assets:desk": "node scripts/pack-desk.mjs",
     "dev": "node scripts/dev.mjs",
     "check": "tsc --noEmit",
-    "deploy": "npm test && gh-pages -d dist -b gh-pages -r https://github.com/mistryrohan/personal-website-v2.git -m \"Deploy portfolio\"",
+    "deploy": "set -a && . ./.env && npm test && gh-pages -d dist -b gh-pages -r https://github.com/mistryrohan/personal-website-v2.git -m \"Deploy portfolio\"",
     "build": "npm run check && node build.mjs",
     "test": "npm run build && node verify.mjs && npm run test:content",
     "format": "prettier --write src scripts *.mjs",

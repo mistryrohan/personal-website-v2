@@ -52,6 +52,7 @@ export function Sheet({ kind, id, number, total, children }: SheetProps) {
           {profile.name} · {labels.page} {number} {labels.of} {total}
         </span>
         {kind === 'personal' && <a href="#top">{labels.top}</a>}
+        {kind === 'personal' && <p className="analytics-note">{labels.analytics}</p>}
       </footer>
     </article>
   );

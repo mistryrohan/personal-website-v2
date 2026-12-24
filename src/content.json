@@ -187,7 +187,8 @@
     "note": ["Thanks for", "visiting!", "— Rohan"],
     "page": "page",
     "of": "of",
-    "pdfProjects": "Selected Projects"
+    "pdfProjects": "Selected Projects",
+    "analytics": "This site uses Google Analytics to count visits."
   },
   "demo": {
     "title": "Try a Bloom filter",

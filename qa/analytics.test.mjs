@@ -40,6 +40,8 @@ test('GA4 stays off without a hosted ID and never queues the query or fragment',
   const queue = context.window.dataLayer;
   assert.equal(queue.length, 3);
   assert.equal(queue[1][2].page_location, 'https://example.com/me');
+  // Overriding the referrer would hide which sites visitors come from.
+  assert.equal('page_referrer' in queue[1][2], false);
   assert.equal(queue[2][1], 'project_select');
   assert.equal(queue[2][2].project_number, 4);
   assert.doesNotMatch(JSON.stringify(queue), /hidden|private/);

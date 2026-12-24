@@ -85,6 +85,13 @@ footer {
 footer a {
   color: var(--muted);
 }
+/* A full-width line of its own, kept clear of the turned corner. */
+.analytics-note {
+  flex-basis: 100%;
+  padding-right: 2rem;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
 /* The sheet and the turned edge share the same crease coordinates. */
 .personal.sheet {
   --cut-x: 46px;

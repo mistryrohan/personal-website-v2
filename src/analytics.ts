@@ -21,7 +21,6 @@ export function startAnalytics(id: string | undefined) {
   tag('js', new Date());
   tag('config', id, {
     page_location: location.origin + location.pathname,
-    page_referrer: '',
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
