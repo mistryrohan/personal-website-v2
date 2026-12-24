@@ -10,3 +10,4 @@ qa/fixtures/
 dist
 .claude/
 CLAUDE.md
+README.local.md
