@@ -56,9 +56,6 @@
     0 1px 2px #2b190e36,
     0 3px 10px #29190821,
     inset 0 1px #fff8;
-  transition:
-    color 0.22s,
-    background 0.22s;
 }
 [data-theme='dark'] .mode-toggle {
   color: #fff6df;

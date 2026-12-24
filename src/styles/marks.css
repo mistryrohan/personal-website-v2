@@ -49,7 +49,6 @@
     background: var(--art) center/contain no-repeat;
     filter: drop-shadow(0 0 0.65px #fffcf2) sepia(0.115) brightness(0.975) saturate(0.92)
       drop-shadow(0.28px 0.58px 0.38px #331d0b8f) drop-shadow(0.65px 1.05px 0.95px #371f0e42);
-    transition: filter 0.35s;
   }
   [data-finish='sticker'] .paper-mark::after {
     mask: var(--art) center/contain no-repeat;
@@ -62,7 +61,6 @@
       transparent 65%,
       #38240820
     );
-    transition: opacity 0.35s;
   }
   [data-theme='dark'] [data-finish='sticker'] .paper-mark::before {
     filter: drop-shadow(0 0 0.65px #fffcf2) sepia(0.28) saturate(0.75) brightness(0.68)
@@ -115,7 +113,6 @@
     translate: 0 0.09rem;
     /* A hairline at the contact edge keeps the base flush with the sheet. */
     filter: drop-shadow(0.12px 0.32px 0.28px #23190e47);
-    transition: filter 0.35s;
   }
   [data-finish='rubber'] .paper-mark::before {
     content: '';

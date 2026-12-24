@@ -22,7 +22,6 @@
     width: var(--size);
     transform: rotate(var(--angle));
     filter: var(--shadow);
-    transition: filter 0.35s;
   }
   .stationery > div::before {
     content: '';
@@ -30,7 +29,6 @@
     inset: 0;
     background: var(--photo) center / 100% 100% no-repeat;
     filter: var(--light) saturate(var(--chroma, 1));
-    transition: filter 0.35s;
   }
   .eraser {
     --photo: url('desk/eraser.webp');
