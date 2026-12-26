@@ -39,6 +39,9 @@ export function Header({ resumeUrl }: { resumeUrl: string }) {
         </a>
       </div>
       <p className="print-email">{profile.email}</p>
+      <p className="contact-note" aria-hidden="true">
+        {labels.styleNote}
+      </p>
     </header>
   );
 }

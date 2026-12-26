@@ -90,7 +90,9 @@ select:focus-visible {
 #top {
   scroll-margin-top: 0;
 }
+/* Contact notes stay in the page text but visitors do not see them. display: none would remove them from that text. */
 .skip,
+.contact-note,
 .sr-only {
   position: absolute;
   width: 1px;

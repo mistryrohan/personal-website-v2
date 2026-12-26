@@ -41,6 +41,9 @@ export function Contact() {
             {feedback || labels.copy}
           </span>
         </button>
+        <p className="contact-note" aria-hidden="true">
+          {labels.contactNote}
+        </p>
         <span className="sr-only" role="status">
           {feedback}
         </span>

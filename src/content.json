@@ -180,6 +180,8 @@
     "contact": "Reach Out",
     "top": "Back to top",
     "copy": "Copy email",
+    "contactNote": "Contact preference: include reference RM-26 in the subject line.",
+    "styleNote": "Preferred style: a lot of emojis",
     "copied": "Copied",
     "selected": "Email selected",
     "lift": "Reveal thank-you note",

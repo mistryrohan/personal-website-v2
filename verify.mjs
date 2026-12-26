@@ -50,6 +50,8 @@ for (const document of [hosted, offline]) {
       .length,
   );
   assert.ok(body.includes('aria-label="Copy email address"'));
+  for (const note of [data.labels.contactNote, data.labels.styleNote])
+    assert.ok(body.includes('class="contact-note" aria-hidden="true">' + note), note);
   assert.ok(!body.includes('[YEAR]'));
 }
 assert.ok(offline.includes('data:application/pdf;base64,' + resume.toString('base64')));
